@@ -139,7 +139,7 @@ function redact(value: unknown, seen = new WeakSet<object>()): unknown {
   const out: Record<string, unknown> = {};
   
   // Let's say those are sensitive
-  const SENSITIVE_KEYS = ['password', 'token'];
+  const SENSITIVE_KEYS = ['password', 'token', 'secret', 'oauth', 'instanceid'];
 
   for (const [key, val] of Object.entries(value)) {
     const isSensitive = SENSITIVE_KEYS.some(k => key.toLowerCase().includes(k.toLowerCase()));
