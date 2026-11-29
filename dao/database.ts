@@ -493,6 +493,7 @@ export function buildTypeClauses(value: any, order: OrderParam): WhereClause {
 			const tags = values
 				.split(',')
 				.filter(tid => uuidPlusTypeRegexp.test(tid));
+			if (tags.length === 0) throw new ErrorKM('Invalid tag', 400, false);
 			let operator = '';
 			if (type === 't') operator = '@>';
 			if (type === 'at') operator = '&&';
