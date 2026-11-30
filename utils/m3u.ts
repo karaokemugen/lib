@@ -29,7 +29,7 @@ export async function generateM3uFileFromPlaylist(
 ) {
 	const m3uPlaylistContent = M3uFromPlaylist(playlistInfo, content, useSongNameAsFileName);
 	const dateFormatted = dayjs(new Date()).format('YYYY-MM-DD_HH-mm-ss');
-	const m3uFileName = `${dateFormatted}_${playlistInfo?.name}.m3u`;
+	const m3uFileName = `${dateFormatted}_${sanitizeFile(playlistInfo?.name || '')}.m3u`;
 	await writeFile(join(directory, m3uFileName), m3uPlaylistContent, {
 		encoding: 'utf-8',
 	});
