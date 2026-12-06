@@ -383,6 +383,7 @@ export async function getMediaInfo(
 
 		if (subtitleInfo.hasEmbeddedSubtitles === true) mediaWarnings.push('HAS_EMBEDDED_SUBTITLES');
 		if (attachmentsInfo.hasAttachments === true) mediaWarnings.push('HAS_ATTACHMENTS');
+		if (videoInfo.isH264Baseline === true) mediaWarnings.push('H264_BASELINE_PROFILE');
 		
 		const mediaInfo: MediaInfo = {
 			duration: +duration,

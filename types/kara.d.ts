@@ -17,7 +17,7 @@ export interface EditedKara {
 	modifiedMedia?: boolean;
 }
 
-export type MediaInfoWarning = 'LIBAVCODEC_ENCODER' | 'HAS_EMBEDDED_SUBTITLES' | 'HAS_ATTACHMENTS';
+export type MediaInfoWarning = 'LIBAVCODEC_ENCODER' | 'HAS_EMBEDDED_SUBTITLES' | 'HAS_ATTACHMENTS' | 'H264_BASELINE_PROFILE';
 
 export interface ProcessUploadedMediaResult {
 	mediaInfo: MediaInfo;

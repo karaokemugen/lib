@@ -19,6 +19,7 @@ export function ffmpegParseVideoInfo(ffmpegOutputSpaceSplitted: string[]) {
 	let videoDAR = '';
 	let videoOffset: number | undefined;
 	let isPicture = false;
+	let isH264Baseline = false; // Discouraged format that can fail on windows with hardware decoding on some gpus
 	if (indexVideo > -1) {
 		// Example lines for reference:
 		// Stream #0:0[0x1](und):  Video: h264 (avc1 / 0x31637661),        yuv420p10le(tv, bt709, progressive),   1920x1080 [SAR 1:1 DAR 16:9],       3844 kb/s, 23.98 fps, 23.98 tbr, 24k tbn (default)
@@ -33,6 +34,8 @@ export function ffmpegParseVideoInfo(ffmpegOutputSpaceSplitted: string[]) {
 		// Stream #0:1:    Video: mjpeg (Progressive),             yuvj444p(pc, bt470bg/unknown/unknown),  1920x1080 [SAR 1:1 DAR 16:9],       90k tbr, 90k tbn, 90k tbc (attached pic)
 		try {
 			videoCodec = ffmpegOutputSpaceSplitted[indexVideo + 1].replace(',', ''); // h264 (avc1 / 0x31637661)
+			// Only "h264 (Baseline)" is affected, others like "h264 (Constrained Baseline)" are fine
+			isH264Baseline = videoCodec === 'h264' && ffmpegOutputSpaceSplitted[indexVideo + 2] === '(Baseline)';
 			const referenceIndexes = {
 				videoFpsIndex: ffmpegOutputSpaceSplitted.findIndex(a => a.replace(',', '') === 'fps'),
 				attachedPicEndLineIndex: ffmpegOutputSpaceSplitted.findIndex(
@@ -132,6 +135,7 @@ export function ffmpegParseVideoInfo(ffmpegOutputSpaceSplitted: string[]) {
 		videoAspectRatio: { pixelAspectRatio: videoSAR, displayAspectRatio: videoDAR },
 		videoOffset,
 		isPicture,
+		isH264Baseline,
 		hasVideoStream,
 	};
 }
