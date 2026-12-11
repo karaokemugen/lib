@@ -355,9 +355,9 @@ function checkDuplicateTIDs(tags: Tag[]): Tag[] {
 
 function prepareAllTagsInsertData(mapTags: TagMap, tagsData: Tag[]): string[][] {
 	const data = [];
+	const tagsByTID = new Map(tagsData.map(tagData => [tagData.tid, tagData]));
 	for (const tag of mapTags) {
-		const tagData = tagsData.find(e => e.tid === tag[0]);
-		data.push(prepareTagInsertData(tagData));
+		data.push(prepareTagInsertData(tagsByTID.get(tag[0])));
 	}
 	return data;
 }
