@@ -36,7 +36,7 @@ export class SocketIOApp<T = OldJWTToken> extends EventEmitter {
 	constructor(server: Server) {
 		super();
 		this.ws = new SocketServer(server, {
-			maxHttpBufferSize: 1e10,
+			maxHttpBufferSize: 1e8, // 100 MB
 			perMessageDeflate: {
 				threshold: 32768,
 			},
