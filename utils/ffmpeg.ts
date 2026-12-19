@@ -384,6 +384,8 @@ export async function getMediaInfo(
 		if (subtitleInfo.hasEmbeddedSubtitles === true) mediaWarnings.push('HAS_EMBEDDED_SUBTITLES');
 		if (attachmentsInfo.hasAttachments === true) mediaWarnings.push('HAS_ATTACHMENTS');
 		if (videoInfo.isH264Baseline === true) mediaWarnings.push('H264_BASELINE_PROFILE');
+		// Test for unsupported cover image to container combination
+		if (mediaType === 'audio' && /Unknown attached picture mimetype|Unknown cover type|Could not find codec parameters for stream \d+ \(Video: /.test(ffmpegExecResult.stderr)) mediaWarnings.push('UNSUPPORTED_COVER_ART');
 		
 		const mediaInfo: MediaInfo = {
 			duration: +duration,
