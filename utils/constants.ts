@@ -912,6 +912,20 @@ export function getEncoderMap(ffmpegCapabilities: string) {
 	};
 }
 
+const supportedCoverTypes: Record<string, string[]> = {
+	mp3: ['.jpg', '.jpeg','.png'],
+	m4a: ['.jpg', '.jpeg','.png'],
+	aac: ['.jpg', '.jpeg','.png'],
+	mka: ['.jpg', '.jpeg','.png'],
+	flac: ['.jpg', '.jpeg'],
+	ogg: ['.jpg', '.jpeg'],
+	opus: ['.jpg', '.jpeg'],
+	wav: ['.jpg', '.jpeg'],
+};
+
+export const getSupportedCoverTypes = (audioFilename: string) =>
+	supportedCoverTypes[audioFilename.split('.').pop().toLowerCase()] ?? ['.jpg','.jpeg'];
+
 export const karaLineElement = [...Object.keys(tagTypes), 'title', 'displayType']
 export const karaSortType = [...Object.keys(tagTypes), 'title', 'parents'];
 export const karaLineDisplayType = ['short', 'i18n', 'tag'];
