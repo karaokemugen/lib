@@ -377,7 +377,7 @@ export async function encodeMediaToRepoDefault(
 		}
 	);
 
-	if (options?.trim) {
+	if (options?.trim && currentMediaInfo.mediaType === 'video') { // Trimming audio files currently not supported
 		const trimData = await computeMediaTrimData(sourceFilePath);
 		if (trimData.isTrimmable) {
 			encodeOptions.trimStartSeconds = trimData.start;

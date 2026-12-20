@@ -388,7 +388,7 @@ export async function getMediaInfo(
 		if (mediaType === 'audio' && /Unknown attached picture mimetype|Unknown cover type|Could not find codec parameters for stream \d+ \(Video: /.test(ffmpegExecResult.stderr)) mediaWarnings.push('UNSUPPORTED_COVER_ART');
 		
 		const mediaInfo: MediaInfo = {
-			duration: +duration,
+			duration: Math.floor(duration),
 			loudnorm: loudnormString,
 			error,
 			filename: basename(mediafile),
@@ -428,9 +428,9 @@ export async function computeMediaTrimData(mediafile: string, onProgress?: (prog
 			'-i',
 			mediafile,
 			'-af',
-			'silencedetect=n=-55dB:d=0.1',
+			'apad=pad_dur=0.2,silencedetect=n=-55dB:d=0.1',
 			'-vf',
-			'blackdetect=d=0:pix_th=.01',
+			'tpad=stop=1,blackdetect=d=0:pix_th=.01',
 			'-f',
 			'null',
 			'-',
@@ -738,12 +738,8 @@ function calculateTrimParameters(
 	const audioStart =
 		silencedetect.find(sd => sd.silence_start < 0.01)?.silence_end || 0;
 
-	const videoEnd =
-		blackdetect?.find(bd => bd.black_end + 0.1 >= mediaDuration)?.black_start ||
-		mediaDuration;
-	const audioEnd =
-		silencedetect.find(sd => sd.silence_end + 0.1 >= mediaDuration)
-			?.silence_start || mediaDuration;
+	const videoEnd = blackdetect?.[blackdetect.length - 1]?.black_start ?? mediaDuration;
+	const audioEnd = silencedetect[silencedetect.length - 1]?.silence_start ?? mediaDuration;
 
 	const mediaStart = Math.min(videoStart, audioStart);
 	const mediaEnd = Math.max(videoEnd, audioEnd);
@@ -752,7 +748,7 @@ function calculateTrimParameters(
 	return {
 		start: mediaStart,
 		duration: trimmedMediaDuration,
-		isTrimmable: mediaStart > 0 || trimmedMediaDuration < mediaDuration,
+		isTrimmable: trimmedMediaDuration > 0 && (mediaStart > 0 || mediaEnd + 0.1 < mediaDuration),
 	};
 }
 
