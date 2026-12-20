@@ -21,7 +21,7 @@ import { EditedKara, KaraFileV4, ProcessUploadedMediaResult } from '../types/kar
 import { resolvedPath } from '../utils/config.js';
 import { supportedFiles, tagTypes } from '../utils/constants.js';
 import { ErrorKM } from '../utils/error.js';
-import { embedCoverImage, extractAlbumArt, replaceAudioTrack, webOptimize } from '../utils/ffmpeg.js';
+import { embedCoverImage, extractAlbumArt, mediaHasVideoStream, replaceAudioTrack, webOptimize } from '../utils/ffmpeg.js';
 import { detectSubFileFormat, extnameLowercase, sanitizeFile, smartMove } from '../utils/files.js';
 import logger from '../utils/logger.js';
 
@@ -255,6 +255,7 @@ export async function processUploadedMedia(
 			extnameLowercase(origFilename).slice(1)
 		)) {
 			const videoMediaInfo = await extractMediaTechInfos(mediaPath, null, false);
+			if (videoMediaInfo.error && !(await mediaHasVideoStream(mediaPath))) throw new ErrorKM('UPLOADED_MEDIA_ERROR', 400, false);
 
 			// Before any other ffmpeg operation, extract the subtitles
 			if (videoMediaInfo.hasEmbeddedSubtitles === true) {
