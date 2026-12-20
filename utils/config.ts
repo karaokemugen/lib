@@ -15,6 +15,7 @@ import { RepositoryType } from '../types/repo.js';
 import { fileExists } from './files.js';
 import { mergeWithReplaceArray } from './lodash.js';
 import logger from './logger.js';
+import { Mutex } from './mutex.js';
 import { clearEmpties, difference } from './objectHelpers.js';
 import { on } from './pubsub.js';
 import { check } from './validators.js';
@@ -25,6 +26,7 @@ let configReady = false;
 let config: Config;
 let configFile = 'config.yml';
 let configDefaults: Config;
+const configWriteMutex = new Mutex();
 
 on('configReady', () => {
 	configReady = true;
@@ -152,7 +154,12 @@ export async function updateConfig(newConfig: Config) {
 		configDefaults
 	);
 	clearEmpties(filteredConfig);
-	await fs.writeFile(configFile, yamlDump(filteredConfig), 'utf-8');
+	const content = yamlDump(filteredConfig);
+	
+	await configWriteMutex.run(async () => { // Writing the config twice at the same time can corrupt it, always write it sequentially
+		await fs.writeFile(`${configFile}.tmp`, content, { encoding: 'utf-8', flush: true });
+		await fs.rename(`${configFile}.tmp`, configFile);
+	});
 }
 
 export function resolvedPath(type: PathType) {
