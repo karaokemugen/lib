@@ -7,10 +7,12 @@ export class Mutex {
 	// Wait for a lock release and aquire the current slot
 	async acquire(): Promise<() => void> {
 		const previous = this.last;
-		const { promise, resolve } = Promise.withResolvers<void>();
-		this.last = promise;
+		let release: () => void;
+		this.last = new Promise(resolve => {
+			release = resolve;
+		});
 		await previous;
-		return resolve;
+		return release;
 	}
 
 	// Run a function serially per class instance, so it is never called twice at the same moment
