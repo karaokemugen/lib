@@ -871,9 +871,9 @@ export const videoEncoderParamMap = {
 	libx265: ['-preset', 'slow'],
 	libsvtav1: [
 		'-preset',
-		'3',
+		'4',
 		'-svtav1-params',
-		'tf-strength=1:enable-qm=1:keyint=10s:enable-variance-boost=1:variance-boost-strength=1',
+		'tf-strength=1:enable-qm=1:keyint=10s:enable-variance-boost=1:variance-boost-strength=1:hbd-mds=1',
 	],
 };
 
