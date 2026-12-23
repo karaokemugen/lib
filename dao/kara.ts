@@ -31,7 +31,7 @@ function computeSortableClauses(kids?: string[]) {
 			selectClauses.push(`string_agg(DISTINCT lower(unaccent(t${e}.name)), ', ' ORDER BY lower(unaccent(t${e}.name))) AS ${e}`);
 			joinClauses.push(`LEFT JOIN kara_tag kt${e} on k.pk_kid = kt${e}.fk_kid and kt${e}.type = ${tagTypes[e]}`);
 			joinClauses.push(`LEFT JOIN tag t${e} on kt${e}.fk_tid = t${e}.pk_tid`);
-		} else if (Array.isArray(e)) {
+		} else if (Array.isArray(e) && e.length > 0) {
 			// Now the fun part
 			// These are groups of tags, the sort needs to happen on as a COALESCE of all tagtypes involved.
 			const groupName = e.join('_');

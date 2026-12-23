@@ -45,7 +45,7 @@ SELECT k.pk_kid AS fk_kid,
 		CROSS JOIN LATERAL (
 			select string_agg(DISTINCT lower(unaccent(d.elem::text)),' ' ORDER BY lower(unaccent(d.elem::text))) AS list
 			FROM jsonb_array_elements_text(jsonb_path_query_array( k.titles, '$.keyvalue().value')) AS d(elem)
-		) d WHERE k2.pk_kid = k.pk_kid) AS titles,
+		) d WHERE k2.pk_kid = k.pk_kid) AS titles${selectClauses.length > 0 ? ',' : ''}
 	${selectClauses.join(',\n')}
 FROM kara k
 		
