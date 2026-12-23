@@ -107,7 +107,7 @@ export async function refreshKarasTask() {
 		renameAllSortables()
 	])
 	logger.debug('Refreshing karas table, done.', { service });
-	cleanupOldKaraTables();
+	await cleanupOldKaraTables();
 	cleanupOldSortableTables().then(() => createSortablesIndexes());
 	profile('refreshKaras');
 }
