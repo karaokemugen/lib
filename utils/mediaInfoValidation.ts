@@ -254,7 +254,7 @@ export function computeMediaEncodingOptions(
 		encodeAudio = true;
 		mismatchingMediaInfo.push({
 			name: 'audioCodec',
-			mandatory: audioRules?.codecs?.mandatory === true,
+			mandatory: audioCodecRules?.mandatory === true,
 			suggestedValue: defaultAudioCodec,
 			resolvableByTranscoding: true
 		});
