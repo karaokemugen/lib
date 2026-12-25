@@ -71,7 +71,7 @@ export function checkKaraMetadata(karas: KaraFileV4[]) {
 		if (karaFileRules?.tagCountLimits) {
 			const karaTags = [...new Set(Object.values(kara?.data?.tags || {}).flat())]; // Make sure a tag in multiple types counts only once
 			for (const limit of karaFileRules.tagCountLimits) {
-				const tags = karaTags.filter(tid => limit.tags.includes(tid));
+				const tags = karaTags.filter(tid => limit.tags?.includes(tid));
 				if (tags.length > limit.max) {
 					metadataErrors.tagCountLimitsErrors.push({
 						filename: kara?.meta?.karaFile,
