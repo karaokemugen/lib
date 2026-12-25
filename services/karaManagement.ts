@@ -28,10 +28,7 @@ export async function refreshKarasAfterDBChange(action: 'ADD' | 'UPDATE' | 'DELE
 			refreshSortablesUpdate(karas.map(k => k.kid))
 		]);
 	} else if (action === 'UPDATE') {
-		await Promise.all([
-			refreshKarasUpdate(karas.map(k => k.kid)),
-			refreshSortablesUpdate(karas.map(k => k.kid))
-		]);
+		await refreshKarasUpdate(karas.map(k => k.kid));
 	} else if (action === 'DELETE') {
 		await Promise.all([
 			refreshKarasDelete(karas.map(k => k.kid)),

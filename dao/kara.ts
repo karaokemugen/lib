@@ -84,7 +84,7 @@ async function renameAllSortables() {
 }
 
 async function createSortablesIndexes() {
-	const promises = [];
+	const promises = [db().query('CREATE UNIQUE INDEX IF NOT EXISTS idx_aks_kid ON all_karas_sortable(fk_kid);')];
 	const conf = getConfig().Frontend.Library.KaraLineSort;
 	for (const e of conf) {
 		if (typeof e === 'string' && Object.keys(tagTypes).includes(e)) {
