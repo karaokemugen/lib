@@ -11,6 +11,7 @@ import {
 	sqlSelectKaraFamily,
 	sqlUpdateKaraParentsSearchVector,
 	sqlUpdateKaraSearchVector,
+	sqlUpdateNewKaraParentsSearchVector,
 } from './sql/kara.js';
 
 const service = 'DB';
@@ -64,7 +65,8 @@ function computeSortableClauses(kids?: string[]) {
 async function createAllKaras() {
 	await db().query(`DROP TABLE IF EXISTS all_karas_new;
 		DROP TABLE IF EXISTS all_karas_old;
-		CREATE TABLE all_karas_new AS ${sqlRefreshKaraTable([])};`);
+		CREATE TABLE all_karas_new AS ${sqlRefreshKaraTable([])};
+		${sqlUpdateNewKaraParentsSearchVector}`);
 }
 
 async function createAllSortables() {
@@ -195,14 +197,6 @@ export async function refreshKaras() {
 /** Called only when sort options have changed */
 export async function refreshSortables() {
 	newDBTask({ func: refreshSortablesTask, name: 'refreshKaras' });
-	await databaseReady();
-}
-
-export async function refreshParentsSearchVector() {
-	newDBTask({
-		func: refreshParentSearchVectorTask,
-		name: 'refreshParentsSearchVector',
-	});
 	await databaseReady();
 }
 

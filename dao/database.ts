@@ -25,7 +25,6 @@ import { emit, once } from '../utils/pubsub.js';
 import { isNumber } from '../utils/validators.js';
 import {
 	refreshKaras,
-	refreshParentsSearchVector,
 	updateKaraSearchVector,
 } from './kara.js';
 import { selectSettings, upsertSetting } from './sql/database.js';
@@ -526,7 +525,6 @@ export async function refreshAll() {
 	await Promise.all([updateKaraSearchVector(), updateTagSearchVector()]);
 	refreshKaras();
 	refreshTags();
-	refreshParentsSearchVector();
 	await databaseReady();
 	profile('Refresh');
 }

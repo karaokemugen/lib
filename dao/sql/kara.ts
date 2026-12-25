@@ -34,6 +34,19 @@ WHERE ${kid ? ' ak.pk_kid = ANY ($1)' : ' ak.pk_kid = ordered.pk_kid'}
 ;
 `;
 
+
+export const sqlUpdateNewKaraParentsSearchVector = `
+UPDATE all_karas_new ak
+SET search_vector_parents = ak.search_vector || children.search_vector
+FROM (
+	SELECT kr.fk_kid_parent, tsvector_agg(akc.search_vector) AS search_vector
+	FROM kara_relation kr
+	JOIN all_karas_new akc ON akc.pk_kid = kr.fk_kid_child
+	GROUP BY kr.fk_kid_parent
+	) children
+WHERE ak.pk_kid = children.fk_kid_parent;
+`;
+
 export const sqlRefreshSortableTable = (
 	selectClauses: string[],
 	joinClauses: string[],
@@ -56,6 +69,22 @@ ${whereClauses.length > 0 ? `WHERE ${whereClauses.join('\n AND ')}` : ''}
 GROUP BY k.pk_kid
 `;
 
+const sqlKaraSearchVector = `
+	tsvector_agg(
+		kt.tag_search_vector
+		) ||
+		k.title_search_vector ||
+		to_tsvector(CASE WHEN k.songorder IS NOT NULL
+			THEN k.songorder::text
+			ELSE ''
+		END) ||
+		to_tsvector(CASE WHEN k.songorder IS NOT NULL
+			THEN string_agg(DISTINCT tsongtype.name || k.songorder, ' ')
+			ELSE ' '
+		END)
+`;
+
+/** Songs without children keep their own search vector as parents search vector, parents are filled by sqlUpdateNewKaraParentsSearchVector */
 export const sqlRefreshKaraTable = (
 	whereClauses: string[],
 ) => `
@@ -80,20 +109,10 @@ SELECT k.*,
 			'noLiveDownload', kt.nolivedownload
 		)::jsonb) 
 	END as tags,
-	tsvector_agg(
-		kt.tag_search_vector
-		) || 
-		k.title_search_vector ||
-		to_tsvector(CASE WHEN k.songorder IS NOT NULL 
-			THEN k.songorder::text 
-			ELSE ''
-		END) ||
-		to_tsvector(CASE WHEN k.songorder IS NOT NULL 
-			THEN string_agg(DISTINCT tsongtype.name || k.songorder, ' ') 
-			ELSE ' '
-		END)
+	${sqlKaraSearchVector}
 	AS search_vector,
-    to_tsvector('') AS search_vector_parents,
+	${sqlKaraSearchVector}
+	AS search_vector_parents,
 	CASE WHEN MIN(kt.pk_tid::text) IS NULL 
 	 	THEN ARRAY[]::text[] 
 		ELSE array_agg(DISTINCT kt.pk_tid::text || '~' || ka.type::text) 
