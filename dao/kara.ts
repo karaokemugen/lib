@@ -22,13 +22,13 @@ export async function selectKaraFamily(kids: string[]): Promise<DBKaraFamily[]> 
 
 function computeSortableClauses(kids?: string[]) {
 	const conf = getConfig().Frontend.Library.KaraLineSort;
-	const selectClauses = [];
+	const selectClauses: Record<string, string> = {};
 	const joinClauses = [];
 	const whereClauses = [];
 	for (const e of conf) {
 		if (typeof e === 'string' && Object.keys(tagTypes).includes(e)) {
 			// Simple sortable by a specific string
-			selectClauses.push(`string_agg(DISTINCT lower(unaccent(t${e}.name)), ', ' ORDER BY lower(unaccent(t${e}.name))) AS ${e}`);
+			selectClauses[e] = `string_agg(DISTINCT lower(unaccent(t${e}.name)), ', ' ORDER BY lower(unaccent(t${e}.name))) AS ${e}`;
 			joinClauses.push(`LEFT JOIN kara_tag kt${e} on k.pk_kid = kt${e}.fk_kid and kt${e}.type = ${tagTypes[e]}`);
 			joinClauses.push(`LEFT JOIN tag t${e} on kt${e}.fk_tid = t${e}.pk_tid`);
 		} else if (Array.isArray(e) && e.length > 0) {
@@ -38,20 +38,25 @@ function computeSortableClauses(kids?: string[]) {
 			let i = 1;
 			const coalesce = [];
 			for (const type of e) {
+				if (!tagTypes[type]) {
+					// For exmple title and parents are not tags
+					coalesce.push('\tNULL::text');
+					continue;
+				}
 				joinClauses.push(`LEFT JOIN kara_tag kt${i}${type} on k.pk_kid = kt${i}${type}.fk_kid and kt${i}${type}.type = ${tagTypes[type]}`)
 				joinClauses.push(`LEFT JOIN tag t${i}${type} on kt${i}${type}.fk_tid = t${i}${type}.pk_tid`);
 				coalesce.push(`\tstring_agg(DISTINCT lower(unaccent(t${i}${type}.name)), ', ' ORDER BY lower(unaccent(t${i}${type}.name)))`);
 				i += 1;
 			}
-			selectClauses.push(`COALESCE (\n${coalesce.join(',\n')}) AS ${groupName}`);
+			selectClauses[groupName] = `COALESCE (\n${coalesce.join(',\n')}) AS ${groupName}`;
 		}
 	}
 	if (kids) {
 		whereClauses.push(`k.pk_kid = ANY($1)`)
 	}
 	return {
-		selectClauses,
-		joinClauses,
+		selectClauses: Object.values(selectClauses),
+		joinClauses: [...new Set(joinClauses)],
 		whereClauses
 	}
 }
@@ -86,7 +91,7 @@ async function renameAllSortables() {
 async function createSortablesIndexes() {
 	const promises = [db().query('CREATE UNIQUE INDEX IF NOT EXISTS idx_aks_kid ON all_karas_sortable(fk_kid);')];
 	const conf = getConfig().Frontend.Library.KaraLineSort;
-	for (const e of conf) {
+	for (const e of new Set(conf)) {
 		if (typeof e === 'string' && Object.keys(tagTypes).includes(e)) {
 			promises.push(db().query(`CREATE INDEX IF NOT EXISTS idx_${e}_sortable ON all_karas_sortable(${e});`))
 		}
