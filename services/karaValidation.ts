@@ -15,6 +15,7 @@ export function checkKaraMetadata(karas: KaraFileV4[]) {
 		fromDisplayTypesErrors: [],
 		requiredTagTypesErrors: [],
 		requiredTagTypesGroupsErrors: [],
+		tagCountLimitsErrors: [],
 		requiredYearErrors: [],
 	};
 	for (const kara of karas) {
@@ -67,6 +68,21 @@ export function checkKaraMetadata(karas: KaraFileV4[]) {
 				}
 			}
 		}
+		if (karaFileRules?.tagCountLimits) {
+			const karaTags = [...new Set(Object.values(kara?.data?.tags || {}).flat())]; // Make sure a tag in multiple types counts only once
+			for (const limit of karaFileRules.tagCountLimits) {
+				const tags = karaTags.filter(tid => limit.tags.includes(tid));
+				if (tags.length > limit.max) {
+					metadataErrors.tagCountLimitsErrors.push({
+						filename: kara?.meta?.karaFile,
+						songname: kara?.data?.songname,
+						label: limit.label,
+						tags,
+						max: limit.max,
+					});
+				}
+			}
+		}
 		if (karaFileRules?.requiredYear) {
 			if (!kara?.data.year) {
 				metadataErrors.requiredYearErrors.push({
@@ -111,6 +127,11 @@ export function checkKaraMetadata(karas: KaraFileV4[]) {
 	}
 	if (metadataErrors.requiredTagTypesGroupsErrors.length > 0) {
 		const err = `One or several songs lack a required tag type among a group : ${JSON.stringify(metadataErrors.requiredTagTypesGroupsErrors)}.`;
+		logger.error(err, { service });
+		throw err;
+	}
+	if (metadataErrors.tagCountLimitsErrors.length > 0) {
+		const err = `One or several songs have more tags than a rule allows : ${JSON.stringify(metadataErrors.tagCountLimitsErrors)}.`;
 		logger.error(err, { service });
 		throw err;
 	}

@@ -126,6 +126,7 @@ export interface RepositoryManifestV2 {
 			requireLatinTitleAsDefault?: boolean;
 			requiredTagTypes?: TagType[];
 			requiredTagTypesGroup?: TagType[][];
+			tagCountLimits?: { label?: string, max: number, tags: string[] }[];
 			requiredYear?: boolean;
 		},
 		videoFile?: {
