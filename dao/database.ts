@@ -454,7 +454,7 @@ export function saveSetting(setting: string, value: string | null) {
 /** Build WHERE clauses depending on the q: argument of a karaoke query */
 export function buildTypeClauses(value: any, order: OrderParam): WhereClause {
 	const sql = [];
-	const params: { duration?: number; repo?: string; kids?: string[] } = {};
+	const params: { durationMax?: number; durationMin?: number; repo?: string; kids?: string[] } = {};
 	const criterias: string[] = value.split('!');
 	for (const c of criterias) {
 		// Splitting only after the first ":"
@@ -466,12 +466,12 @@ export function buildTypeClauses(value: any, order: OrderParam): WhereClause {
 			params.repo = values;
 		} else if (type === 'durS') {
 			if (!isNumber(values)) throw new ErrorKM('Invalid duration', 400, false);
-			sql.push('ak.duration <= :duration');
-			params.duration = +values;
+			sql.push('ak.duration <= :durationMax');
+			params.durationMax = +values;
 		} else if (type === 'durL') {
 			if (!isNumber(values)) throw new ErrorKM('Invalid duration', 400, false);
-			sql.push('ak.duration >= :duration');
-			params.duration = +values;
+			sql.push('ak.duration >= :durationMin');
+			params.durationMin = +values;
 		} else if (type === 'k') {
 			const kids = values.split(',').filter(kid => uuidRegexp.test(kid));
 			sql.push('ak.pk_kid = ANY (:kids)');
