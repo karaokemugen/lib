@@ -42,6 +42,8 @@ from tag t
 export const sqlCreateTagsIndexes = `
 CREATE UNIQUE INDEX IF NOT EXISTS idx_at_tid
     on all_tags (pk_tid);
+CREATE INDEX IF NOT EXISTS idx_at_types
+    on all_tags using gin (types);
 `;
 
 export const sqlDeleteTagsByKara = 'DELETE FROM kara_tag WHERE fk_kid = $1';
