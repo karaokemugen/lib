@@ -55,7 +55,7 @@ export async function refreshKarasAfterDBChange(action: 'ADD' | 'UPDATE' | 'DELE
 	if (oldKara?.old_parents) {
 		const newKara = karas[0];
 		if (newKara) for (const parent of oldKara.old_parents) {
-			if (newKara.parents && !newKara.parents.includes(parent)) {
+			if (!newKara.parents?.includes(parent)) {
 				// Parent got deleted, so this kara is marked for update
 				parentsToUpdate.add(parent);
 			}
