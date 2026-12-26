@@ -41,6 +41,8 @@ export interface PLCEditParams {
 	type_smart?: boolean;
 	pos?: number;
 	criterias?: Criteria[];
+	username?: string;
+	nickname?: string;
 }
 
 export interface PLCSearchParams {
