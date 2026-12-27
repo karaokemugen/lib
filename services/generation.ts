@@ -34,6 +34,7 @@ let error = false;
 
 export interface GenerationOptions {
 	validateOnly?: boolean;
+	skipUnknownParents?: boolean; // Skip parents when not found on our instance and do not add them to the database. Useful for repos that reference parents of other repos
 }
 
 export async function generateDatabase(
@@ -99,7 +100,7 @@ export async function generateDatabase(
 		const sqlInsertTags = prepareAllTagsInsertData(maps.tags, maps.tagData);
 		task.incr();
 
-		const sqlInsertKarasParents = prepareAllKarasParentsInsertData(maps.karas);
+		const sqlInsertKarasParents = prepareAllKarasParentsInsertData(maps.karas, opts.skipUnknownParents);
 
 		const sqlInsertKarasTags = prepareAllKarasTagInsertData(maps.tags);
 		task.incr();
@@ -404,12 +405,20 @@ function prepareTagInsertData(data: Tag): any[] {
 	];
 }
 
-function prepareAllKarasParentsInsertData(karas: KaraFileV4[]) {
+function prepareAllKarasParentsInsertData(karas: KaraFileV4[], skipUnknownParents = false) {
 	const data = [];
+	const kids = new Set(karas.map(k => k?.data.kid));
 	const karasWithParents = karas.filter(k => k.data.parents);
 	for (const kara of karasWithParents) {
 		if (kara === null) continue;
 		for (const parent of kara.data.parents) {
+			if (skipUnknownParents && !kids.has(parent)) {
+				logger.warn(
+					`Parent ${parent} of song ${kara?.data?.kid}) was not found and will not be added to the database. This is harmless if the repo references files of other repos and the inbox is disabled`,
+					{ service }
+				);
+				continue;
+			}
 			data.push([parent, kara.data.kid]);
 		}
 	}
