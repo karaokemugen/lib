@@ -69,6 +69,7 @@ export async function configureLogger(
 	debug: boolean,
 	rotate?: boolean
 ) {
+	logger.exitOnError = false; // By default winston ends the process after logging an uncaught exception
 	const consoleLogLevel = debug ? 'debug' : 'info';
 	const logDir = resolvedPath('Logs');
 	await asyncCheckOrMkdir(logDir);
