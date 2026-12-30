@@ -174,6 +174,10 @@ export interface RepositoryManifestV2 {
 				mandatory?: boolean,
 				default: VideoColorSpace
 			},
+			hdr?: {
+				allowed: boolean,
+				mandatory?: boolean
+			},
 		},
 		audioFile?: {
 			containers?: {

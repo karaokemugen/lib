@@ -238,6 +238,16 @@ export function computeMediaEncodingOptions(
 		});
 	}
 
+	// HDR
+	if (mediaInfo.mediaType === 'video' && mediaInfo.videoIsHdr && videoRules?.hdr?.allowed === false) {
+		mismatchingMediaInfo.push({
+			name: 'videoIsHdr',
+			mandatory: videoRules.hdr.mandatory === true,
+			suggestedValue: 'SDR',
+			resolvableByTranscoding: false
+		});
+	}
+
 	// Audiocodec
 	const audioCodecRules =
 		mediaInfo.mediaType === 'video'

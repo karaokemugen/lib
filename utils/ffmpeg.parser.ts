@@ -14,6 +14,8 @@ export function ffmpegParseVideoInfo(ffmpegOutputSpaceSplitted: string[]) {
 	let videoHeight = 0;
 	let videoWidth = 0;
 	let videoColorspace = '';
+	let videoIsHDR = false;
+	let videoHdrTransfer = ''; 
 	let videoFramerate = 0;
 	let videoSAR = '';
 	let videoDAR = '';
@@ -29,6 +31,7 @@ export function ffmpegParseVideoInfo(ffmpegOutputSpaceSplitted: string[]) {
 		// Stream #0:0[0x1](und):  Video: h264 (avc1 / 0x31637661),    yuv420p(tv, bt709, progressive),       1920x1080,                          4332 kb/s, 23.98 fps, 23.98 tbr, 24k tbn (default)
 		// Stream #0:0(eng):    Video: h264 (High) (avc1 / 0x31637661), yuv420p,           1920x1080 [SAR 1:1 DAR 16:9],       5687 kb/s, 23.98 fps, 23.98 tbr, 24k tbn, 47.95 tbc (default)
 		// Stream #0:0[0x1](eng):  Video: av1 (Main) (av01 / 0x31307661),  yuv420p(tv, top coded first (swapped)), 854x480, 2446 kb/s, SAR 1:1 DAR 427:240, 29.97 fps, 29.97 tbr, 30k tbn (default)
+		// Stream #0:0(und):       Video: hevc (Main 10),                  yuv420p10le(tv, bt2020nc/bt2020/smpte2084, progressive), 3840x2160 [SAR 1:1 DAR 16:9], 24 fps, 24 tbr, 1k tbn (default)
 		// Audio only with embedded pictures:
 		// Stream #0:1:    Video: png,            rgba(pc),    1920x1080 [SAR 5669:5669 DAR 16:9], 90k tbr, 90k tbn, 90k tbc (attached pic)
 		// Stream #0:1:    Video: mjpeg (Progressive),             yuvj444p(pc, bt470bg/unknown/unknown),  1920x1080 [SAR 1:1 DAR 16:9],       90k tbr, 90k tbn, 90k tbc (attached pic)
@@ -109,6 +112,9 @@ export function ffmpegParseVideoInfo(ffmpegOutputSpaceSplitted: string[]) {
 				}
 			}
 
+			if (!isPicture) videoHdrTransfer = /smpte2084|arib-std-b67/.exec(ffmpegOutputSpaceSplitted.slice(indexVideo, resIndex).join(' '))?.[0];
+			videoIsHDR = !!videoHdrTransfer;
+
 			if (referenceIndexes.videoFpsIndex > 0) {
 				videoFramerate = Number(ffmpegOutputSpaceSplitted[referenceIndexes.videoFpsIndex - 1]);
 			}
@@ -124,6 +130,8 @@ export function ffmpegParseVideoInfo(ffmpegOutputSpaceSplitted: string[]) {
 	return {
 		videoCodec,
 		videoColorspace,
+		videoIsHDR,
+		videoHdrTransfer,
 		videoHeight,
 		videoWidth,
 		videoResolution: (videoHeight && videoWidth) ? {

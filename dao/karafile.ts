@@ -216,6 +216,8 @@ export async function extractMediaTechInfos(
 				videoCodec: mediaData.videoCodec,
 				videoResolution: mediaData.videoResolution,
 				videoColorspace: mediaData.videoColorspace,
+				videoIsHdr: mediaData.videoIsHdr,
+				videoHdrTransfer: mediaData.videoHdrTransfer,
 				videoAspectRatio: mediaData.videoAspectRatio,
 				videoFramerate: mediaData.videoFramerate,
 				videoOffset: mediaData.videoOffset,

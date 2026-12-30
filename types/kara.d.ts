@@ -38,6 +38,8 @@ export interface MediaInfo {
 	hasVideoStream?: boolean;
 	videoCodec?: string;
 	videoColorspace?: string;
+	videoIsHdr?: boolean;
+	videoHdrTransfer?: string;
 	videoAspectRatio?: {
 		pixelAspectRatio?: string, // PAR / SAR (on ffmpeg)
 		displayAspectRatio?: string // DAR
