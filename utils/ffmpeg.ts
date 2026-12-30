@@ -485,7 +485,9 @@ const ffmpegAvifParams = [
 	'-cpu-used', '8', // Practically same file size, unnoticable quality difference but many times faster compared to default of 1
 	'-still-picture', '1',
 	'-threads', '2',
-	'-crf', '28'
+	'-crf', '28',
+	'-vframes', '1',
+	'-r', '25' // Workaround for libaom failing on medias with a huge frame rate fraction (for example 1276051441/42580442). Any value works for extracting a single picture
 ]
 
 export async function createThumbnail(
@@ -496,12 +498,12 @@ export async function createThumbnail(
 	uuid: string,
 	thumbnailWidth = 600
 ) {
+	const previewfile = resolve(
+		resolvedPath('Previews'),
+		`${uuid}.${mediasize}.${percent}.avif`
+	);
 	try {
 		const time = Math.floor(mediaduration * (percent / 100));
-		const previewfile = resolve(
-			resolvedPath('Previews'),
-			`${uuid}.${mediasize}.${percent}.avif`
-		);
 		await ffmpeg(
 			[
 				'-ss',
@@ -510,14 +512,13 @@ export async function createThumbnail(
 				'-i',
 				mediafile,
 				...ffmpegAvifParams,
-				'-vframes',
-				'1',
 				'-filter:v',
 				`scale='min(${thumbnailWidth},iw):-1'`,
 				previewfile,
 			]
 		);
 	} catch (err) {
+		await unlink(previewfile).catch(() => {}); // ffmpeg can leave empty files when it fails
 		logger.warn(`Unable to create preview for ${mediafile}`, {
 			service,
 			obj: err,
@@ -531,11 +532,11 @@ export async function extractAlbumArt(
 	uuid: string,
 	thumbnailWidth = 600
 ) {
+	const previewFile = resolve(
+		resolvedPath('Previews'),
+		`${uuid}.${mediasize}.25.avif`
+	);
 	try {
-		const previewFile = resolve(
-			resolvedPath('Previews'),
-			`${uuid}.${mediasize}.25.avif`
-		);
 		await ffmpeg(
 			[
 				'-i',
@@ -548,6 +549,7 @@ export async function extractAlbumArt(
 			]
 		);
 	} catch (err) {
+		await unlink(previewFile).catch(() => {}); // ffmpeg can leave empty files when it fails
 		if (err?.message?.includes('does not contain any stream')) {
 			logger.info(`No cover image found in media file ${mediafile}, skipping`)
 			return;
