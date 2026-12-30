@@ -14,7 +14,7 @@ export function ffmpegParseVideoInfo(ffmpegOutputSpaceSplitted: string[]) {
 	let videoHeight = 0;
 	let videoWidth = 0;
 	let videoColorspace = '';
-	let videoIsHDR = false;
+	let videoIsHdr = false;
 	let videoHdrTransfer = ''; 
 	let videoFramerate = 0;
 	let videoSAR = '';
@@ -113,7 +113,7 @@ export function ffmpegParseVideoInfo(ffmpegOutputSpaceSplitted: string[]) {
 			}
 
 			if (!isPicture) videoHdrTransfer = /smpte2084|arib-std-b67/.exec(ffmpegOutputSpaceSplitted.slice(indexVideo, resIndex).join(' '))?.[0];
-			videoIsHDR = !!videoHdrTransfer;
+			videoIsHdr = !!videoHdrTransfer;
 
 			if (referenceIndexes.videoFpsIndex > 0) {
 				videoFramerate = Number(ffmpegOutputSpaceSplitted[referenceIndexes.videoFpsIndex - 1]);
@@ -130,7 +130,7 @@ export function ffmpegParseVideoInfo(ffmpegOutputSpaceSplitted: string[]) {
 	return {
 		videoCodec,
 		videoColorspace,
-		videoIsHDR,
+		videoIsHdr,
 		videoHdrTransfer,
 		videoHeight,
 		videoWidth,
