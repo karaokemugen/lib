@@ -19,10 +19,10 @@ import { extractMediaTechInfos, extractVideoSubtitles, verifyKaraData } from '..
 import { DBTag } from '../types/database/tag.js';
 import { EditedKara, KaraFileV4, ProcessUploadedMediaResult } from '../types/kara.js';
 import { resolvedPath } from '../utils/config.js';
-import { supportedFiles, tagTypes } from '../utils/constants.js';
+import { getSupportedCoverTypes, supportedFiles, tagTypes } from '../utils/constants.js';
 import { ErrorKM } from '../utils/error.js';
 import { embedCoverImage, extractAlbumArt, mediaHasVideoStream, replaceAudioTrack, webOptimize } from '../utils/ffmpeg.js';
-import { detectSubFileFormat, extnameLowercase, sanitizeFile, smartMove } from '../utils/files.js';
+import { detectSubFileFormat, extnameLowercase, replaceExt, sanitizeFile, smartMove } from '../utils/files.js';
 import logger from '../utils/logger.js';
 
 const service = 'KaraCreation';
@@ -240,7 +240,7 @@ export async function processUploadedMedia(
 	try {
 		let mediaPath = resolve(resolvedPath('Temp'), filename);
 		const mediaDestBasename = `processed_${parse(filename).name}${extnameLowercase(origFilename)}`;
-		const mediaDest = resolve(
+		let mediaDest = resolve(
 			resolvedPath('Temp'),
 			mediaDestBasename
 		);
@@ -293,16 +293,16 @@ export async function processUploadedMedia(
 		)) {
 			// For Audio files, we'll check if we find a jpg for the cover next to it.
 			// If so, we embed the cover
-			const dir = dirname(filename);
 			const basefilename = basename(origFilename, extname(origFilename));
-			for (const ext of supportedFiles.pictures) {
-				const possibleCoverFile = resolve(dir, `${basefilename}.${ext}`);
+			for (const ext of getSupportedCoverTypes(origFilename)) {
+				const possibleCoverFile = `${basefilename}${ext}`;
 				if (base.has(possibleCoverFile)) {
 					mediaPath = await embedCoverImage(
 						mediaPath,
-						possibleCoverFile,
+						resolve(baseDir, possibleCoverFile),
 						resolvedPath('Temp')
 					)
+					mediaDest = replaceExt(mediaDest, extname(mediaPath)); // .aac and .wav get another container
 					// We're creating a file in temp folder so it can be safely unlinked
 					unlink = true;
 					break;
@@ -310,7 +310,7 @@ export async function processUploadedMedia(
 			}
 
 			if (unlink) {
-				await smartMove(mediaPath, mediaDest);
+				await smartMove(mediaPath, mediaDest, { overwrite: true });
 			} else {
 				await fs.copyFile(mediaPath, mediaDest);
 			}
